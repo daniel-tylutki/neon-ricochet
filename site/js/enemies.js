@@ -193,11 +193,21 @@ function fireEnemy(x, y, a, spd) {
   sfx('eshoot');
 }
 const AGGRO_R = 540;
-// wake an enemy and any idle pack-mates around it
+// open world: enemies only chase the ship while it is inside their own zone
+const inHomeZone = e => mode !== 'world' || inZone(zoneOf(e.zone), P.x, P.y);
+// wake an enemy and any idle pack-mates around it (in the world, only those whose zone the ship is in)
 function aggroEnemy(e) {
+  if (!inHomeZone(e)) return;
   e.aggro = true;
   for (const o of enemies)
-    if (!o.aggro && !o.dead && o.type !== 'boss' && Math.abs(o.x - e.x) < 280 && Math.abs(o.y - e.y) < 280)
+    if (
+      !o.aggro &&
+      !o.dead &&
+      o.type !== 'boss' &&
+      Math.abs(o.x - e.x) < 280 &&
+      Math.abs(o.y - e.y) < 280 &&
+      inHomeZone(o)
+    )
       o.aggro = true;
 }
 const zoneClamp = (e, x, y) => {
@@ -233,8 +243,13 @@ function updEnemy(e, dt) {
     collide(e, e.r, false);
     return;
   }
+  if (e.aggro && mode === 'world' && e.type !== 'boss' && (d > 1500 || !inHomeZone(e))) {
+    // lost the ship, or it left this enemy's zone: give up and wander back home
+    e.aggro = false;
+    e.wx = undefined;
+  }
   if (!e.aggro) {
-    if (d < AGGRO_R && !P.dead) aggroEnemy(e);
+    if (d < AGGRO_R && !P.dead && inHomeZone(e)) aggroEnemy(e);
     else {
       // idle: wander around home
       e.wt -= dt;
@@ -258,9 +273,6 @@ function updEnemy(e, dt) {
       collide(e, e.r, false);
       return;
     }
-  } else if (mode === 'world' && e.type !== 'boss' && d > 1500) {
-    e.aggro = false;
-    e.wx = undefined;
   }
   // where to head: straight at the ship when the way is clear, else the next waypoint around the walls
   let mx = dx,
