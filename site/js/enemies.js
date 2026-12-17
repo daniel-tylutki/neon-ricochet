@@ -1,10 +1,9 @@
 // Enemy stats, behaviour, damage, kills and delayed spawns. Bosses live in bosses.js.
 
 /* ---------- enemies ---------- */
-// Enemy health by threat level: gentle linear growth early, then compounding 10% per level after 12
-const hpScale = w => (1 + (w - 1) * 0.1) * Math.pow(1.1, Math.max(0, w - 12));
-// extra ramp after threat 25 (bosses get the square root of it)
-const lateScale = w => Math.pow(1.07, Math.max(0, w - 25));
+// Enemy health by threat level: linear growth early, then roughly quadratic after 12.
+// Not exponential: late on, the player's damage only grows linearly (Overcharge), so enemies must too.
+const hpScale = w => (1 + (w - 1) * 0.1) * (1 + Math.max(0, w - 12) * 0.1);
 const spdScale = w => 1 + Math.min(0.45, (w - 1) * 0.01);
 const eliteChance = w => (w < 14 ? 0 : Math.min(0.35, (w - 13) * 0.02));
 // Threat of new enemies = your level + 3 per danger step of the zone they live in (the wave number in the arena)
@@ -44,7 +43,7 @@ function makeEnemy(type, x, y, size, elite, opt) {
       state: 0,
       st: 0,
     },
-    hs = hpScale(wave) * (type === 'boss' ? Math.sqrt(lateScale(wave)) : lateScale(wave)),
+    hs = hpScale(wave),
     sm = spdScale(wave);
   switch (type) {
     case 'drone':
