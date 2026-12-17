@@ -75,6 +75,7 @@ function update(dt, rdt) {
     if (comboT <= 0) combo = 0;
   }
   if (state === 'play' || state === 'over') {
+    updNav();
     for (const e of enemies) {
       if (e.dead) continue;
       // idle enemies far from the ship sleep

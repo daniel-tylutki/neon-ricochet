@@ -262,14 +262,28 @@ function updEnemy(e, dt) {
     e.aggro = false;
     e.wx = undefined;
   }
+  // where to head: straight at the ship when the way is clear, else the next waypoint around the walls
+  let mx = dx,
+    my = dy,
+    md = d,
+    toM = toP;
+  if (e.type !== 'boss') {
+    navTarget(e, dt);
+    mx = e.navX - e.x;
+    my = e.navY - e.y;
+    md = Math.hypot(mx, my) || 1;
+    toM = Math.atan2(my, mx);
+  }
+  const lost = e.type !== 'boss' && !e.navSee;
   let bounce = false;
   switch (e.type) {
     case 'drone':
-      steer(e, (dx / d) * e.spd, (dy / d) * e.spd, dt * 2.5);
+      steer(e, (mx / md) * e.spd, (my / md) * e.spd, dt * 2.5);
       e.rot += dt * 2;
       break;
     case 'weaver': {
-      const a = toP + Math.sin(e.t * 5) * 0.9;
+      // weaves less while finding its way round a wall
+      const a = toM + Math.sin(e.t * 5) * (lost ? 0.35 : 0.9);
       steer(e, Math.cos(a) * e.spd, Math.sin(a) * e.spd, dt * 4);
       e.rot = Math.atan2(e.vy, e.vx);
       bounce = true;
@@ -278,12 +292,13 @@ function updEnemy(e, dt) {
     case 'dart':
       e.st -= dt;
       if (e.state === 0) {
-        e.rot = lerpA(e.rot, toP, dt * 6);
+        e.rot = lerpA(e.rot, toM, dt * 6);
         e.vx *= 0.9;
         e.vy *= 0.9;
-        if (e.st <= 0) {
+        // only dashes once it faces its target; round a wall it dashes just as far as the next waypoint
+        if (e.st <= 0 && Math.abs(lerpA(0, toM - e.rot, 1)) < 0.35) {
           e.state = 1;
-          e.st = 0.55;
+          e.st = lost ? Math.min(0.55, md / e.spd + 0.04) : 0.55;
           e.vx = Math.cos(e.rot) * e.spd;
           e.vy = Math.sin(e.rot) * e.spd;
           sfx('edash');
@@ -299,10 +314,12 @@ function updEnemy(e, dt) {
       break;
     case 'turret': {
       const want = d > 340 ? 1 : d < 260 ? -1 : 0;
-      steer(e, (dx / d) * 90 * want - (dy / d) * 45, (dy / d) * 90 * want + (dx / d) * 45, dt * 2);
+      if (lost) steer(e, (mx / md) * 90, (my / md) * 90, dt * 2);
+      else steer(e, (dx / d) * 90 * want - (dy / d) * 45, (dy / d) * 90 * want + (dx / d) * 45, dt * 2);
       e.rot += dt;
       e.st -= dt;
-      if (e.st <= 0) {
+      // holds its burst until it has a clear shot
+      if (e.st <= 0 && !lost) {
         e.st = e.elite ? 1.8 : 2.4;
         e.burst = 3 + Math.min(3, Math.floor(wave / 15));
         e.bt = 0;
@@ -318,17 +335,18 @@ function updEnemy(e, dt) {
       break;
     }
     case 'splitter':
-      steer(e, (dx / d) * e.spd, (dy / d) * e.spd, dt * 1.5);
+      steer(e, (mx / md) * e.spd, (my / md) * e.spd, dt * 1.5);
       e.rot += dt * (4 - e.size);
       break;
     case 'bulwark':
       // turns slowly to keep its shield facing you: bank shots in from behind
-      e.rot = lerpA(e.rot, toP, dt * 1.3);
+      e.rot = lerpA(e.rot, toM, dt * (lost ? 3 : 1.3));
       steer(e, Math.cos(e.rot) * e.spd, Math.sin(e.rot) * e.spd, dt * 2);
       break;
     case 'hive': {
       const want = d > 420 ? 1 : d < 320 ? -1 : 0;
-      steer(e, (dx / d) * 70 * want + (dy / d) * 35, (dy / d) * 70 * want - (dx / d) * 35, dt * 1.5);
+      if (lost) steer(e, (mx / md) * 70, (my / md) * 70, dt * 1.5);
+      else steer(e, (dx / d) * 70 * want + (dy / d) * 35, (dy / d) * 70 * want - (dx / d) * 35, dt * 1.5);
       e.rot += dt * 0.8;
       e.st -= dt;
       if (e.st <= 0) {
