@@ -1,0 +1,5 @@
+# Netlify reads this on every deploy from GitHub: serve the game from the site folder,
+# so it loads at the site's root address. No build step is needed.
+[build]
+  publish = "site"
+  command = ""
