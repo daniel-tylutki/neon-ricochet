@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Neon Ricochet</title>
+    <meta
+      name="description"
+      content="A top-down shooter where every shot bounces off the walls. Explore an open world of nine zones or survive endless waves in the arena."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,400;10..72,600;10..72,800&family=Russo+One&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div class="vignette"></div>
+
+    <div id="hud" hidden>
+      <div class="hud-score">
+        <div id="score">0</div>
+        <div id="combo"></div>
+      </div>
+      <div class="hud-progress">
+        <div id="waveLbl">Level 1</div>
+        <div id="waveSub"></div>
+        <div id="xpbar" class="tube"><i id="xpfill"></i></div>
+        <div id="bossbar" class="tube" hidden><i id="bossfill"></i></div>
+      </div>
+      <div class="hud-ship">
+        <div id="hp" aria-label="Health"></div>
+        <div id="lowhp" hidden>Low health</div>
+        <div id="dash" class="tube" aria-label="Dash charge"><i id="dashfill"></i></div>
+      </div>
+    </div>
+
+    <div id="title" class="screen title">
+      <h1 class="logo" aria-label="Neon Ricochet">
+        <span class="logo-a">Neon</span>
+        <span class="logo-b">Ricochet</span>
+      </h1>
+      <p class="tag">Every shot bounces. Bank shots score more.</p>
+
+      <div class="modes">
+        <button class="mode" id="worldBtn" style="--c: var(--turquoise)">
+          <b>Open world</b>
+          <span
+            >Explore nine zones, level up from XP, and hunt the four bosses guarding the corners. The world
+            gets deadlier as you grow stronger.</span
+          >
+          <em id="bestWorld"></em>
+        </button>
+        <button class="mode" id="arenaBtn" style="--c: var(--rose)">
+          <b>Arena</b>
+          <span
+            >One arena, endless waves. Clear a wave to pick an upgrade. A boss arrives every fifth wave.</span
+          >
+          <em id="bestArena"></em>
+        </button>
+      </div>
+      <p class="hint" id="bestT"></p>
+
+      <dl class="plate" aria-label="Controls">
+        <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt>
+        <dd>Move</dd>
+        <dt><kbd>Mouse</kbd></dt>
+        <dd>Aim, hold to fire</dd>
+        <dt><kbd>Space</kbd> or <kbd>Right click</kbd></dt>
+        <dd>Dash through danger</dd>
+        <dt><kbd>F</kbd></dt>
+        <dd>Auto-fire on or off</dd>
+        <dt><kbd>P</kbd> or <kbd>Esc</kbd></dt>
+        <dd>Pause</dd>
+        <dt>Touch</dt>
+        <dd>Drag on the left to move. Aiming is automatic.</dd>
+      </dl>
+    </div>
+
+    <div id="upg" class="screen" hidden>
+      <h2 id="upgTitle">Level up</h2>
+      <p class="sub">Pick an upgrade. Click it or press 1, 2 or 3.</p>
+      <div id="cards"></div>
+    </div>
+
+    <div id="pause" class="screen" hidden>
+      <h2>Paused</h2>
+      <p class="sub">Press P or Esc to resume.</p>
+      <div class="row">
+        <button class="btn" id="resumeBtn">Resume</button>
+        <button class="btn alt" id="quitBtn">Main menu</button>
+      </div>
+    </div>
+
+    <div id="over" class="screen" hidden>
+      <h2 class="dead">Ship destroyed</h2>
+      <p class="final"><b id="oScore">0</b> points</p>
+      <p class="sub" id="oLine"></p>
+      <p id="newBest" hidden>New best score</p>
+      <div class="row">
+        <button class="btn" id="againBtn">Play again</button>
+        <button class="btn alt" id="menuBtn">Main menu</button>
+      </div>
+    </div>
+
+    <button class="ic" id="pauseBtn" aria-label="Pause" hidden>
+      <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+    </button>
+    <button class="ic" id="mute" aria-label="Toggle sound">
+      <svg viewBox="0 0 24 24">
+        <path id="muteIco" d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8M19.5 5.5a8.5 8.5 0 0 1 0 13" />
+      </svg>
+    </button>
+    <button id="dashBtn" hidden>Dash</button>
+
+    <!-- Classic scripts share one global scope and run in this order. -->
+    <script src="js/core.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/canvas.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/collision.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="js/enemies.js"></script>
+    <script src="js/bosses.js"></script>
+    <script src="js/world-mode.js"></script>
+    <script src="js/arena-mode.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/bullets.js"></script>
+    <script src="js/upgrades.js"></script>
+    <script src="js/flow.js"></script>
+    <script src="js/input.js"></script>
+    <script src="js/update.js"></script>
+    <script src="js/draw.js"></script>
+    <script src="js/minimap.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/hud.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
