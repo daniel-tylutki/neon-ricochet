@@ -7,7 +7,8 @@ A browser twin-stick shooter where shots bounce off walls. It has two modes: an 
 This repo is worked on from two computers. Claude's conversations and memory do not sync between them; this file and NOTES.md do.
 
 - At the start of a session: `git pull`, then read NOTES.md and `git log` since the last entry there.
-- Before stopping: update NOTES.md (what changed, what is half-done, what is next), commit and push.
+- Every commit updates NOTES.md in the same commit: add what changed under today's date (newest entry first), and keep "In progress" and "Next" current. Keep it short; one line is enough for a small change.
+- Push after committing, so the other machine can pull it.
 
 ## How the code is laid out
 
