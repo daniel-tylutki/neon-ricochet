@@ -32,6 +32,13 @@ function addText(x, y, txt, col, size) {
   if (texts.length >= 24) texts.shift();
   texts.push({ x, y, txt, col, size: size || 18, life: 1.1, max: 1.1 });
 }
+// Kill feedback without freezing the game: a bright flash where the enemy died, and a small zoom kick of
+// the view that builds a little during a chain of kills and eases back (none with reduced motion).
+function killPop(x, y, col, r) {
+  if (pops.length >= 30) pops.shift();
+  pops.push({ x, y, col, r, t: 0 });
+  if (!reduce) kick = Math.min(0.025, kick + 0.005 + r * 0.0002);
+}
 function addShake(v) {
   shake = Math.max(shake, reduce ? v * 0.3 : v);
 }

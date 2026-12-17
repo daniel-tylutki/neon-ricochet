@@ -1,5 +1,6 @@
 // Draws one frame: world, entities, effects and screen overlays.
 
+const POP_LIFE = 0.22;
 function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = 'source-over';
@@ -8,8 +9,9 @@ function render() {
   ctx.fillRect(0, 0, cv.width, cv.height);
   const sx = shake ? rnd(-shake, shake) : 0,
     sy = shake ? rnd(-shake, shake) : 0,
-    k = dpr * scale;
-  ctx.setTransform(k, 0, 0, k, k * (-vX0 + sx), k * (-vY0 + sy));
+    k = dpr * scale * (1 + kick);
+  // centred on the camera, so the kill zoom kick pushes in toward the middle of the screen
+  ctx.setTransform(k, 0, 0, k, k * (sx - cam.x) + cv.width / 2, k * (sy - cam.y) + cv.height / 2);
   // floor: background glow, zone tints and faint zone names
   const fx0 = Math.max(A.x0, vX0),
     fy0 = Math.max(A.y0, vY0),
@@ -140,6 +142,16 @@ function render() {
       ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035);
     }
     ctx.stroke();
+  }
+  // kill flashes: a burst of the enemy's colour that swells and fades, with a white-hot centre
+  for (const p of pops) {
+    if (!onScreen(p.x, p.y, p.r * 6)) continue;
+    const f = p.t / POP_LIFE,
+      gs = p.r * (3 + f * 4);
+    ctx.globalAlpha = (1 - f) * (1 - f);
+    ctx.drawImage(glow(p.col), p.x - gs, p.y - gs, gs * 2, gs * 2);
+    const ws = p.r * 1.6 * (1 - f);
+    ctx.drawImage(glow('#ffffff'), p.x - ws, p.y - ws, ws * 2, ws * 2);
   }
   for (const r of rings) {
     if (!onScreen(r.x, r.y, r.max)) continue;

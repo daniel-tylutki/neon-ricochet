@@ -7,6 +7,7 @@ function frame(now) {
   last = now;
   let dt = rdt * slowmo;
   hsCD -= rdt;
+  kick = Math.max(0, kick - rdt * kick * 9 - rdt * 0.004);
   if (hitStop > 0) {
     hitStop -= rdt;
     dt = 0;

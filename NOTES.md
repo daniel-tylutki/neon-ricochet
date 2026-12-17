@@ -4,6 +4,7 @@ Newest entry first. Updated in every commit, then pushed.
 
 ## 2026-12-17
 
+- Done: removed the short freeze (hit-stop) on normal kills, which felt like lag in big fights. Kills now get a colour flash at the kill point (`killPop` in effects.js, `POP_LIFE` in render.js) and a small zoom kick of the view, capped at 2.5% and off with reduced motion. Boss kills and the player death still freeze briefly. A lag investigation found the main cost on big high-DPI screens is canvas pixel count (13M+ pixels a frame); an attempted fix was reverted at the user's request.
 - Done: the mouse pointer is locked to the game while playing (pointer lock; `setPlaying` in input.js), so it can not leave the window; the crosshair is clamped to the view. Released on pause, death, upgrades and the menu; losing it (Esc, alt-tab) pauses. Needs a check in a real browser: headless Chrome can not grant the lock.
 - Done: open world enemies now target by range, not zone: they notice you within 350px with a clear view (`NOTICE_R` in enemies.js), chase across zone borders until you are 750px away (`LOSE_R`), then stay and wander where they lost you. Tested in headless Chrome.
 - Done: enemy health now grows roughly quadratically after threat 12 instead of exponentially (threat 45 is about 23x base, was about 485x). Affects arena waves and bosses too. Not yet play-tested.

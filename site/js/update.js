@@ -124,6 +124,8 @@ function update(dt, rdt) {
     p.vy *= f;
   }
   prune(parts, p => p.life > 0);
+  for (const p of pops) p.t += rdt;
+  prune(pops, p => p.t < POP_LIFE);
   for (const r of rings) r.t += dt;
   prune(rings, r => r.t < r.life);
   for (const t of texts) {

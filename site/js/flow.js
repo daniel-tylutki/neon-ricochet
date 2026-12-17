@@ -10,6 +10,8 @@ function clearField() {
   pickups = [];
   parts = [];
   rings = [];
+  pops = [];
+  kick = 0;
   gwaves = [];
   slowmo = 1;
   activeLair = null;

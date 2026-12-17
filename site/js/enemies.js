@@ -431,7 +431,7 @@ function killEnemy(e, b) {
   ring(e.x, e.y, e.col, e.r * 3.2, 0.45);
   gwave(e.x, e.y, e.type === 'boss' ? 60 : 14 + e.r * 0.4);
   addShake(e.type === 'boss' ? 30 : 4 + e.r * 0.15);
-  if (e.r >= 18) addHitStop(0.035);
+  killPop(e.x, e.y, e.col, e.r);
   sfx('kill');
   // open world only: XP (scales with the enemy's threat level, so dangerous zones pay more) and health drops
   if (mode === 'world') {
