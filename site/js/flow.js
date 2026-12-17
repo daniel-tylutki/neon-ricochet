@@ -61,7 +61,7 @@ function startGame(m) {
   $('xpbar').hidden = m === 'arena';
   $('pauseBtn').hidden = false;
   $('dashBtn').hidden = !touchMode;
-  document.body.classList.add('playing');
+  setPlaying(true);
   state = 'play';
 }
 // keeps the run's score if it beats this mode's best; true when it did
@@ -99,6 +99,7 @@ function showBests() {
 function showTitle() {
   clearField();
   state = 'title';
+  setPlaying(false);
   ['over', 'pause', 'upg', 'hud'].forEach(id => ($(id).hidden = true));
   $('pauseBtn').hidden = true;
   $('dashBtn').hidden = true;
@@ -110,12 +111,12 @@ function setPause(on) {
   if (on && state === 'play') {
     state = 'pause';
     $('pause').hidden = false;
-    document.body.classList.remove('playing');
+    setPlaying(false);
     mouse.down = false;
   } else if (!on && state === 'pause') {
     state = 'play';
     $('pause').hidden = true;
-    document.body.classList.add('playing');
+    setPlaying(true);
   }
 }
 $('worldBtn').onclick = () => startGame('world');

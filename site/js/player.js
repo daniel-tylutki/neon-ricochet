@@ -39,7 +39,7 @@ function die() {
   gwave(P.x, P.y, 70);
   addShake(30);
   sfx('big');
-  document.body.classList.remove('playing');
+  setPlaying(false);
   $('pauseBtn').hidden = true;
   $('dashBtn').hidden = true;
 }

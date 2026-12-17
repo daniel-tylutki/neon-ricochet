@@ -12,7 +12,9 @@ addEventListener('keydown', e => {
     autoFire = !autoFire;
     addText(P.x, P.y - 40, autoFire ? 'Auto-fire on' : 'Auto-fire off', '#fff', 15);
   }
-  if (e.code === 'KeyP' || e.code === 'Escape') setPause(state === 'play');
+  // (an Esc that just released the pointer lock has already paused: don't let it resume straight away)
+  if (e.code === 'KeyP' || (e.code === 'Escape' && performance.now() - unlockPauseT > 300))
+    setPause(state === 'play');
   if (state === 'upgrade' && /^Digit[123]$/.test(e.code)) pick(+e.code[5] - 1);
   // Enter on the title starts the last-played mode (unless a mode button has focus: its own click handles it)
   if (e.code === 'Enter' && state === 'title' && !document.activeElement?.classList.contains('mode'))
@@ -21,10 +23,37 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => {
   keys[e.code] = false;
 });
+// While playing with a mouse, the pointer is locked to the game (the browser hides it and reports only
+// movement), so it can't leave the window; the in-game crosshair follows that movement, kept on screen.
+// The lock is released whenever play stops, and losing it (Esc, switching windows) pauses the game.
+const pointerLocked = () => document.pointerLockElement === cv;
+let unlockPauseT = -1e9;
+function setPlaying(on) {
+  document.body.classList.toggle('playing', on);
+  if (on) lockPointer();
+  else if (pointerLocked()) document.exitPointerLock();
+}
+function lockPointer() {
+  if (touchMode || pointerLocked() || !cv.requestPointerLock) return;
+  // refused right after the player pressed Esc to leave it: the next click on the game tries again
+  const p = cv.requestPointerLock();
+  if (p && p.catch) p.catch(() => {});
+}
+document.addEventListener('pointerlockchange', () => {
+  if (!pointerLocked() && state === 'play') {
+    unlockPauseT = performance.now();
+    setPause(true);
+  }
+});
 // pointer position in view units; turned into world coordinates each frame as the camera moves
 function setMouse(e) {
-  mouse.sx = e.clientX / scale;
-  mouse.sy = e.clientY / scale;
+  if (pointerLocked()) {
+    mouse.sx = clamp(mouse.sx + e.movementX / scale, 0, VW);
+    mouse.sy = clamp(mouse.sy + e.movementY / scale, 0, VH);
+  } else {
+    mouse.sx = e.clientX / scale;
+    mouse.sy = e.clientY / scale;
+  }
 }
 cv.addEventListener('pointermove', e => {
   if (e.pointerType === 'touch') {
@@ -49,7 +78,8 @@ cv.addEventListener('pointerdown', e => {
     return;
   }
   touchMode = false;
-  setMouse(e);
+  if (!pointerLocked()) setMouse(e);
+  if (state === 'play') lockPointer();
   if (e.button === 0) mouse.down = true;
   if (e.button === 2 && state === 'play') dashQ = true;
 });

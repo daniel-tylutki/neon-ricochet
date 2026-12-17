@@ -156,7 +156,7 @@ const ENDLESS = [
 ];
 function showUpgrades() {
   state = 'upgrade';
-  document.body.classList.remove('playing');
+  setPlaying(false);
   mouse.down = false;
   const pool = UPS.filter(u => (lv[u.id] || 0) < u.max && (!u.cond || u.cond()));
   for (let i = pool.length - 1; i > 0; i--) {
@@ -189,7 +189,7 @@ function pick(i) {
   sfx('up');
   $('upg').hidden = true;
   state = 'play';
-  document.body.classList.add('playing');
+  setPlaying(true);
   ring(P.x, P.y, u.col, 160, 0.5);
   burst(P.x, P.y, u.col, 30, 350, 0.6, 2);
   addText(P.x, P.y - 36, u.name, u.col, 18);
