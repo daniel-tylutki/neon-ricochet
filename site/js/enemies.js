@@ -191,12 +191,13 @@ function fireEnemy(x, y, a, spd) {
   bullets.push({ en: true, x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 6, life: 6 });
   sfx('eshoot');
 }
-const AGGRO_R = 540;
-// open world: enemies only chase the ship while it is inside their own zone
-const inHomeZone = e => mode !== 'world' || inZone(zoneOf(e.zone), P.x, P.y);
-// wake an enemy and any idle pack-mates around it (in the world, only those whose zone the ship is in)
+// An idle enemy notices the ship within NOTICE_R if no wall blocks its view, then chases it until the ship
+// is more than LOSE_R away (open world only; the arena is small enough that everything always chases).
+// From the middle of a zone (360 from its top and bottom walls) nothing in the next zone can notice the ship.
+const NOTICE_R = 350,
+  LOSE_R = 750;
+// wake an enemy and any idle pack-mates around it that are still within range of the ship
 function aggroEnemy(e) {
-  if (!inHomeZone(e)) return;
   e.aggro = true;
   for (const o of enemies)
     if (
@@ -205,7 +206,7 @@ function aggroEnemy(e) {
       o.type !== 'boss' &&
       Math.abs(o.x - e.x) < 280 &&
       Math.abs(o.y - e.y) < 280 &&
-      inHomeZone(o)
+      (o.x - P.x) ** 2 + (o.y - P.y) ** 2 < LOSE_R * LOSE_R
     )
       o.aggro = true;
 }
@@ -242,13 +243,16 @@ function updEnemy(e, dt) {
     collide(e, e.r, false);
     return;
   }
-  if (e.aggro && mode === 'world' && e.type !== 'boss' && (d > 1500 || !inHomeZone(e))) {
-    // lost the ship, or it left this enemy's zone: give up and wander back home
+  if (e.aggro && mode === 'world' && e.type !== 'boss' && d > LOSE_R) {
+    // the ship got away: give up and wander around where it is now, counted in the zone it ended up in
     e.aggro = false;
     e.wx = undefined;
+    e.hx = e.x;
+    e.hy = e.y;
+    e.zone = zoneAt(e.x, e.y).i;
   }
   if (!e.aggro) {
-    if (d < AGGRO_R && !P.dead && inHomeZone(e)) aggroEnemy(e);
+    if (d < NOTICE_R && !P.dead && clearPath(e.x, e.y, P.x, P.y, 2)) aggroEnemy(e);
     else {
       // idle: wander around home
       e.wt -= dt;
