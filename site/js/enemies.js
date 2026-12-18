@@ -1,9 +1,13 @@
 // Enemy stats, behaviour, damage, kills and delayed spawns. Bosses live in bosses.js.
 
 /* ---------- enemies ---------- */
-// Enemy health by threat level: linear growth early, then roughly quadratic after 12.
-// Not exponential: late on, the player's damage only grows linearly (Overcharge), so enemies must too.
-const hpScale = w => (1 + (w - 1) * 0.1) * (1 + Math.max(0, w - 12) * 0.1);
+// Enemy health by threat level: linear growth up to 12, then roughly cubic. That sits between the old
+// exponential curve (unkillable late on: about 1200x base at threat 50) and a quadratic one (too easy:
+// 28x at 50); this gives about 6x at 20, 17x at 30, 39x at 40 and 75x at 50.
+const hpScale = w => {
+  const x = Math.max(0, w - 12);
+  return (1 + (w - 1) * 0.1) * (1 + x * 0.08 + x * x * 0.006);
+};
 const spdScale = w => 1 + Math.min(0.45, (w - 1) * 0.01);
 const eliteChance = w => (w < 14 ? 0 : Math.min(0.35, (w - 13) * 0.02));
 // Threat of new enemies = your level + 3 per danger step of the zone they live in (the wave number in the arena)

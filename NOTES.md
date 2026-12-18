@@ -2,6 +2,10 @@
 
 Newest entry first. Updated in every commit, then pushed.
 
+## 2026-12-18
+
+- Done: enemy health after threat 12 is now roughly cubic (`hpScale` in enemies.js), between the quadratic curve (too easy late on) and the old exponential one: about 6x base at threat 20, 17x at 30, 39x at 40, 75x at 50. Not yet play-tested on a long run.
+
 ## 2026-12-17
 
 - Done: removed the short freeze (hit-stop) on normal kills, which felt like lag in big fights. Kills now get a colour flash at the kill point (`killPop` in effects.js, `POP_LIFE` in render.js) and a small zoom kick of the view, capped at 2.5% and off with reduced motion. Boss kills and the player death still freeze briefly. A lag investigation found the main cost on big high-DPI screens is canvas pixel count (13M+ pixels a frame); an attempted fix was reverted at the user's request.
