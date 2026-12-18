@@ -4,6 +4,7 @@ Newest entry first. Updated in every commit, then pushed.
 
 ## 2026-12-18
 
+- Done: a sleeping boss heading back to its lair no longer hurts the ship on contact or wakes from it (shots already passed through it), and outside its own zone it is drawn as a faded ghost (player.js contact loop, draw.js drawEnemy). Bosses can still follow you out of their zone.
 - Done: the upgrade screen animates in (style.css: backdrop dims, title settles, cards rise in one after another, about 0.6s; off with reduced motion). Picks open at 550ms (`upgReady` in upgrades.js) so a card can not be picked mid-animation.
 - Done: the touch joystick knob is limited by distance, so it moves on a circle instead of sliding into square corners (drawing only; movement was already circular).
 - Done: fixed touch controls broken by the pointer lock. A tap that started a game requested the lock (touchscreens can grant it) and the next touch broke it, which paused the game. The lock is now mouse-only (`lastPointer` in input.js); a touch releases it without pausing. Confirmed working by the user.

@@ -221,6 +221,8 @@ function updPlayer(dt) {
   }
   for (const e of enemies) {
     if (e.dead) continue;
+    // a sleeping boss (heading back to its lair) is out of play: shots pass through it, and so does the ship
+    if (e.lair && !e.aggro) continue;
     const reach = e.r + (e.type === 'boss' ? 90 : 20);
     if (Math.abs(e.x - P.x) > reach || Math.abs(e.y - P.y) > reach) continue;
     if (Math.hypot(e.x - P.x, e.y - P.y) < e.r + P.r * 0.75) {

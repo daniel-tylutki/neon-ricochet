@@ -119,6 +119,8 @@ function healthFade(e) {
 }
 function drawEnemy(e) {
   aMul = healthFade(e);
+  // a sleeping boss outside its own zone is on its way home and can't be hit or hit you: draw it as a ghost
+  if (e.lair && !e.aggro && !inZone(e.lair.z, e.x, e.y)) aMul *= 0.3;
   drawEnemyBody(e);
   aMul = 1;
 }
