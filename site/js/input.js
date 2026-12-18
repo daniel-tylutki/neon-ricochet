@@ -26,21 +26,33 @@ addEventListener('keyup', e => {
 // While playing with a mouse, the pointer is locked to the game (the browser hides it and reports only
 // movement), so it can't leave the window; the in-game crosshair follows that movement, kept on screen.
 // The lock is released whenever play stops, and losing it (Esc, switching windows) pauses the game.
+// Mouse only: a tap that starts a game must not lock the pointer (on touchscreens the browser can grant it,
+// and the next touch then breaks the lock), so the lock follows the kind of pointer that was used last.
 const pointerLocked = () => document.pointerLockElement === cv;
-let unlockPauseT = -1e9;
+let unlockPauseT = -1e9,
+  lastPointer = 'mouse';
+addEventListener(
+  'pointerdown',
+  e => {
+    lastPointer = e.pointerType;
+    if (e.pointerType !== 'mouse' && pointerLocked()) document.exitPointerLock();
+  },
+  true,
+);
 function setPlaying(on) {
   document.body.classList.toggle('playing', on);
   if (on) lockPointer();
   else if (pointerLocked()) document.exitPointerLock();
 }
 function lockPointer() {
-  if (touchMode || pointerLocked() || !cv.requestPointerLock) return;
+  if (touchMode || lastPointer !== 'mouse' || pointerLocked() || !cv.requestPointerLock) return;
   // refused right after the player pressed Esc to leave it: the next click on the game tries again
   const p = cv.requestPointerLock();
   if (p && p.catch) p.catch(() => {});
 }
 document.addEventListener('pointerlockchange', () => {
-  if (!pointerLocked() && state === 'play') {
+  // (a touch that broke the lock is just switching to touch controls, not a reason to pause)
+  if (!pointerLocked() && state === 'play' && lastPointer === 'mouse') {
     unlockPauseT = performance.now();
     setPause(true);
   }

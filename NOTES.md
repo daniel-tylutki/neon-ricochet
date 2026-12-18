@@ -4,6 +4,7 @@ Newest entry first. Updated in every commit, then pushed.
 
 ## 2026-12-18
 
+- Done: fixed touch controls broken by the pointer lock. A tap that started a game requested the lock (touchscreens can grant it) and the next touch broke it, which paused the game. The lock is now mouse-only (`lastPointer` in input.js); a touch releases it without pausing. Confirmed working by the user.
 - Done: the game now also publishes to GitHub Pages on every push (`.github/workflows/pages.yml`): https://daniel-tylutki.github.io/neon-ricochet/. Netlify ran out of plan credits and paused production deploys, so neonricochet1.netlify.app is stuck on the crosshair version until the next billing cycle. High scores are saved per site, so scores on the Netlify address do not carry over.
 - Done: fixed enemy bullets losing their red glow after the Chrome tab flashes grey. That flash is the GPU process crashing or resetting; Chrome restores the main canvas but cached sprite canvases come back blank. canvas.js now drops the glow sprites, minimap and vignette caches on `contextrestored`. Reproduced and verified with Browser.crashGpuProcess in headless Chrome.
 - Done: the crosshair is now white with a dark outline and a centre dot (`drawCrosshair` in render.js), drawn last in screen space so nothing covers it and it does not shake. Also fixed the kill zoom kick nudging the wave/zone banner text.
