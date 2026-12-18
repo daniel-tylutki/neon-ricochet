@@ -204,8 +204,12 @@ function render() {
     ctx.beginPath();
     ctx.arc(joy.ox, joy.oy, 55, 0, TAU);
     ctx.stroke();
-    const jx = clamp(joy.x - joy.ox, -55, 55),
-      jy = clamp(joy.y - joy.oy, -55, 55);
+    // the knob stays inside the ring: limited by distance, so it moves on a circle, not a square
+    const dx = joy.x - joy.ox,
+      dy = joy.y - joy.oy,
+      k = Math.min(1, 55 / (Math.hypot(dx, dy) || 1)),
+      jx = dx * k,
+      jy = dy * k;
     ctx.beginPath();
     ctx.arc(joy.ox + jx, joy.oy + jy, 22, 0, TAU);
     ctx.fillStyle = C.cy;
