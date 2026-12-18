@@ -12,9 +12,11 @@ const spdScale = w => 1 + Math.min(0.45, (w - 1) * 0.01);
 const eliteChance = w => (w < 14 ? 0 : Math.min(0.35, (w - 13) * 0.02));
 // Threat of new enemies = your level + 3 per danger step of the zone they live in (the wave number in the arena)
 const threatOf = z => (mode === 'arena' ? arenaWave : level + z.danger * 3);
-// Arena boss waves cycle through these in order (wave 5, 10, 15, 20, 25, then repeat)
+// Arena: a boss every BOSS_EVERY waves, cycling through these in order (wave 10, 20, 30, 40, 50, then repeat)
+const BOSS_EVERY = 10;
 const BOSSES = ['warden', 'striker', 'reactor', 'twins', 'glitch'];
-const bossKind = w => BOSSES[(Math.max(1, Math.round(w / 5)) - 1) % BOSSES.length];
+const isBossWave = w => w % BOSS_EVERY === 0;
+const bossKind = w => BOSSES[(Math.max(1, Math.round(w / BOSS_EVERY)) - 1) % BOSSES.length];
 const BOSS_INFO = {
   warden: { name: 'The Warden', col: C.red, hint: 'Its shield orbs reflect shots. Bank around them.' },
   striker: {

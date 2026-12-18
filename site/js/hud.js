@@ -22,7 +22,7 @@ function hud() {
   setT('combo', combo < 3 ? '' : mult > 1 ? `${combo} in a row, points ×${mult}` : `${combo} in a row`);
   if (mode === 'arena') {
     setT('waveLbl', 'Wave ' + arenaWave);
-    setT('waveSub', arenaWave % 5 === 0 ? BOSS_INFO[bossKind(arenaWave)].name : '');
+    setT('waveSub', isBossWave(arenaWave) ? BOSS_INFO[bossKind(arenaWave)].name : '');
   } else {
     setT('waveLbl', 'Level ' + level);
     setT('waveSub', curZone ? curZone.name : '');

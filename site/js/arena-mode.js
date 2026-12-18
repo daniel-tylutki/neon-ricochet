@@ -9,7 +9,7 @@ const WAVE_HINTS = {
 
 function buildWave(w) {
   const q = [];
-  if (w % 5 === 0) {
+  if (isBossWave(w)) {
     q.push('boss');
     for (let i = 0; i < Math.min(12, (w / 5) * 2); i++) q.push('weaver');
     for (let i = 0; i < Math.floor(w / 10); i++) q.push('turret');
@@ -37,7 +37,7 @@ function buildWave(w) {
 }
 function nextWave() {
   const w = ++arenaWave,
-    boss = w % 5 === 0;
+    boss = isBossWave(w);
   setGeometry('arena', arenaLayout(boss ? 1 : 1 + ((w - 1) % 4)), W, H);
   queue = buildWave(w);
   spawnT = 0.6;
