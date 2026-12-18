@@ -1,19 +1,19 @@
 // Enemy stats, behaviour, damage, kills and delayed spawns. Bosses live in bosses.js.
 
 /* ---------- enemies ---------- */
-// Enemy health by threat level: linear growth up to 12, then roughly cubic. That sits between the old
-// exponential curve (unkillable late on: about 1200x base at threat 50) and a quadratic one (too easy:
-// 28x at 50); this gives about 6x at 20, 17x at 30, 39x at 40 and 75x at 50.
+// Enemy health by threat level: linear growth up to 12, then roughly quartic. Cubic was still too easy late
+// on (75x base at threat 50) and the old exponential curve unkillable (about 1200x); this gives about 6x at
+// threat 20, 24x at 30, 71x at 40 and 172x at 50.
 const hpScale = w => {
   const x = Math.max(0, w - 12);
-  return (1 + (w - 1) * 0.1) * (1 + x * 0.08 + x * x * 0.006);
+  return (1 + (w - 1) * 0.1) * (1 + x * 0.08 + x * x * 0.006 + x * x * x * 0.0003);
 };
 const spdScale = w => 1 + Math.min(0.45, (w - 1) * 0.01);
 const eliteChance = w => (w < 14 ? 0 : Math.min(0.35, (w - 13) * 0.02));
 // Threat of new enemies = your level + 3 per danger step of the zone they live in (the wave number in the arena)
 const threatOf = z => (mode === 'arena' ? arenaWave : level + z.danger * 3);
-// Arena boss waves cycle through these in order (wave 5, 10, 15, 20, then repeat)
-const BOSSES = ['warden', 'striker', 'reactor', 'twins'];
+// Arena boss waves cycle through these in order (wave 5, 10, 15, 20, 25, then repeat)
+const BOSSES = ['warden', 'striker', 'reactor', 'twins', 'glitch'];
 const bossKind = w => BOSSES[(Math.max(1, Math.round(w / 5)) - 1) % BOSSES.length];
 const BOSS_INFO = {
   warden: { name: 'The Warden', col: C.red, hint: 'Its shield orbs reflect shots. Bank around them.' },
@@ -31,6 +31,11 @@ const BOSS_INFO = {
     name: 'The Twins',
     col: C.yel,
     hint: 'Never cross the tether between them. Kill one to break it.',
+  },
+  glitch: {
+    name: 'The Glitch',
+    col: '#ff3df2',
+    hint: 'It moves through walls and blinks to the flickering marker. Keep moving.',
   },
 };
 function makeEnemy(type, x, y, size, elite, opt) {
@@ -147,6 +152,21 @@ function makeEnemy(type, x, y, size, elite, opt) {
         e.pt = 0;
         e.spray = 0;
         e.sp = 0;
+      } else if (kind === 'glitch') {
+        e.r = 40;
+        e.hp *= 0.7;
+        e.col = '#ff3df2';
+        e.st = 1.6;
+        e.bState = 0;
+        e.bT = 0;
+        e.bx = x;
+        e.by = y;
+        e.spray = 0;
+        e.sp = 0;
+        e.cross = 0;
+        e.ct = 0;
+        e.jx = 0;
+        e.jy = 0;
       } else {
         e.r = 38;
         e.hp *= 0.6;
@@ -242,9 +262,11 @@ function updEnemy(e, dt) {
     e.pulses = 0;
     e.spray = 0;
     if (e.orbs) e.orbs = [];
+    e.cross = 0;
     e.x += e.vx * dt;
     e.y += e.vy * dt;
-    collide(e, e.r, false);
+    if (e.kind === 'glitch') glitchBounds(e);
+    else collide(e, e.r, false);
     return;
   }
   if (e.aggro && mode === 'world' && e.type !== 'boss' && d > LOSE_R) {
@@ -394,7 +416,8 @@ function updEnemy(e, dt) {
   }
   e.x += e.vx * dt;
   e.y += e.vy * dt;
-  const hit = collide(e, e.r, bounce);
+  // the Glitch passes through walls: it is only kept inside the world
+  const hit = e.kind === 'glitch' ? glitchBounds(e) : collide(e, e.r, bounce);
   if (hit && e.kind === 'striker' && e.state === 1) strikerImpact(e);
 }
 

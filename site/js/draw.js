@@ -231,6 +231,10 @@ function drawEnemyBody(e) {
         drawTwin(e, col);
         break;
       }
+      if (e.kind === 'glitch') {
+        drawGlitch(e, col);
+        break;
+      }
       {
         poly(8, r, e.rot, x, y);
         neon(col, 3, 0.1);
@@ -567,5 +571,61 @@ function drawPickups() {
     ctx.lineWidth = 5;
     ctx.stroke(xpPath);
     ctx.globalAlpha = 1;
+  }
+}
+
+// The Glitch: a diamond frame whose red and cyan colour fringes pull apart, dead pixels flickering inside,
+// and now and then a torn slice of the body shoved sideways. While it gets ready to blink, a flickering
+// frame marks where it will reappear.
+function glitchShape(x, y, r, rot) {
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const a = rot + (i / 4) * TAU + Math.PI / 4;
+    i
+      ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r)
+      : ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  ctx.closePath();
+}
+function drawGlitch(e, col) {
+  const x = e.x + e.jx,
+    y = e.y + e.jy,
+    r = e.r,
+    split = 3 + Math.abs(e.jx) * 0.8 + (e.bState === 1 ? 4 : 0);
+  glitchShape(x - split, y, r, e.rot);
+  neon('#ff2a6d', 2);
+  glitchShape(x + split, y, r, e.rot);
+  neon('#2af5ff', 2);
+  glitchShape(x, y, r, e.rot);
+  neon(col, 3, 0.12);
+  for (let i = 0; i < 6; i++) {
+    if (((e.t * 12 + i * 7) | 0) % 5 === 0) continue; // this pixel is dead for a moment
+    const a = -e.rot * 1.7 + i * 1.05,
+      rr = r * (0.25 + (i % 3) * 0.15),
+      s = 5 + (i % 2) * 3;
+    ctx.beginPath();
+    ctx.rect(x + Math.cos(a) * rr - s / 2, y + Math.sin(a) * rr - s / 2, s, s);
+    neon(i % 2 ? '#2af5ff' : col, 1.5, 0.6);
+  }
+  if (Math.random() < 0.18) {
+    const by = y + rnd(-r, r * 0.6),
+      bh = rnd(6, 14);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x - r * 1.8, by, r * 3.6, bh);
+    ctx.clip();
+    glitchShape(x + rnd(-14, 14), y, r, e.rot);
+    neon('#ffffff', 2.5, 0.25);
+    ctx.restore();
+  }
+  if (e.bState === 1 && Math.random() < 0.8) {
+    const s = r * 1.1;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.rect(e.bx - s, e.by - s, s * 2, s * 2);
+    neon(col, 1.5);
+    ctx.setLineDash([]);
+    glitchShape(e.bx + rnd(-3, 3), e.by, r * 0.5, e.rot);
+    neon('#2af5ff', 1.5);
   }
 }

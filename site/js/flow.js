@@ -26,7 +26,7 @@ function startGame(m) {
     localStorage.setItem('neonRicochetMode', m);
   } catch (e) {}
   if (m === 'arena') setGeometry('arena', arenaLayout(1), W, H);
-  else setGeometry('world', WORLD_OBS, W * 3, H * 3);
+  else setGeometry('world', WORLD_OBS, WORLD_W, WORLD_H);
   resize();
   audio();
   resetPlayer();

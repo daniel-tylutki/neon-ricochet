@@ -41,6 +41,11 @@ function render() {
     }
   ctx.globalAlpha = 1;
   drawGrid();
+  // the solid cells beside the Null Sector are outside the world: paint them like the space beyond the walls
+  if (mode === 'world') {
+    ctx.fillStyle = '#060c0f';
+    for (const R of VOID_CELLS) if (rectOnScreen(R.x, R.y, R.w, R.h, 0)) ctx.fillRect(R.x, R.y, R.w, R.h);
+  }
   ctx.globalCompositeOperation = 'lighter';
   if (state !== 'title' && !P.dead) {
     ctx.globalAlpha = 0.1;
@@ -50,6 +55,7 @@ function render() {
   // walls: argon-blue tubes for the boundary and zone walls, rose for obstacles
   const walls = obstacles.filter(R => rectOnScreen(R.x, R.y, R.w, R.h, 20));
   for (const R of walls) {
+    if (R.void) continue;
     ctx.globalAlpha = 0.05;
     ctx.fillStyle = R.wall ? C.blue : C.mg;
     ctx.fillRect(R.x, R.y, R.w, R.h);

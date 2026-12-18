@@ -101,6 +101,10 @@ function sfx(n) {
     case 'eshoot':
       tone(560, 0.12, 'sine', 0.05, 0.5);
       break;
+    case 'glitch':
+      noise(0.14, 0.22, 2600, 'highpass');
+      tone(rnd(300, 1400), 0.09, 'square', 0.05, rnd(0.3, 3));
+      break;
     case 'edash':
       tone(220, 0.22, 'sawtooth', 0.05, 2.2);
       break;

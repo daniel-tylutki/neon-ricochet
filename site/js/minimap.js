@@ -2,15 +2,15 @@
 
 // minimap: walls are drawn once into an offscreen canvas, live dots on top every frame
 // (open world only, so it always uses the world's size)
-const MMW = 210,
-  MMH = (MMW * H) / W;
+const MMW = 190,
+  MMH = (MMW * WORLD_H) / WORLD_W;
 function buildMinimap() {
   const c = document.createElement('canvas'),
     s = 2;
   c.width = MMW * s;
   c.height = MMH * s;
   const g = c.getContext('2d'),
-    k = (MMW * s) / (W * 3);
+    k = (MMW * s) / WORLD_W;
   g.fillStyle = 'rgba(8,16,20,.88)';
   g.fillRect(0, 0, c.width, c.height);
   for (const z of ZONES) {
@@ -20,19 +20,39 @@ function buildMinimap() {
   }
   g.globalAlpha = 1;
   for (const R of WORLD_OBS) {
+    if (R.void) continue;
     g.fillStyle = R.wall ? C.blue : C.mg;
     g.fillRect(R.x * k, R.y * k, Math.max(1.5, R.w * k), Math.max(1.5, R.h * k));
   }
+  // the solid cells beside the Null Sector: cut out of the map, so its outline follows the world's shape
+  for (const R of VOID_CELLS) g.clearRect(R.x * k, R.y * k, R.w * k, R.h * k);
   g.strokeStyle = 'rgba(91,134,255,.5)';
   g.lineWidth = 2;
-  g.strokeRect(1, 1, c.width - 2, c.height - 2);
+  g.beginPath();
+  const outline = [
+    [W, 0],
+    [2 * W, 0],
+    [2 * W, H],
+    [WORLD_W, H],
+    [WORLD_W, WORLD_H],
+    [0, WORLD_H],
+    [0, H],
+    [W, H],
+  ];
+  outline.forEach(([x, y], i) => {
+    const px = clamp(x * k, 1, c.width - 1),
+      py = clamp(y * k, 1, c.height - 1);
+    i ? g.lineTo(px, py) : g.moveTo(px, py);
+  });
+  g.closePath();
+  g.stroke();
   mmBase = c;
 }
 function drawMinimap() {
   if (!mmBase) buildMinimap();
   const x0 = 14,
     y0 = innerHeight - 14 - MMH,
-    k = MMW / (W * 3);
+    k = MMW / WORLD_W;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.globalAlpha = 0.92;
   ctx.drawImage(mmBase, x0, y0, MMW, MMH);

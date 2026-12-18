@@ -1,6 +1,6 @@
 # Neon Ricochet
 
-A browser twin-stick shooter where shots bounce off walls. It has two modes: an open world (a 3x3 grid of zones with boss lairs) and an arena (endless waves, a boss every fifth wave). See README.md for the controls.
+A browser twin-stick shooter where shots bounce off walls. It has two modes: an open world (a 3x3 grid of zones plus the Null Sector sticking out above the top middle, with five boss lairs) and an arena (endless waves, a boss every fifth wave). See README.md for the controls.
 
 ## Working across machines
 

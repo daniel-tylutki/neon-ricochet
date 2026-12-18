@@ -1,4 +1,4 @@
-// The four bosses: Striker, Reactor, Twins and Warden.
+// The five bosses: Striker, Reactor, Twins, Warden and Glitch.
 
 function updBoss(e, dt, dx, dy, d, toP) {
   switch (e.kind) {
@@ -9,6 +9,9 @@ function updBoss(e, dt, dx, dy, d, toP) {
       return false;
     case 'twins':
       updTwin(e, dt, dx, dy, d, toP);
+      return false;
+    case 'glitch':
+      updGlitch(e, dt, dx, dy, d, toP);
       return false;
     default:
       updWarden(e, dt, dx, dy, d, toP);
@@ -285,4 +288,116 @@ function updWarden(e, dt, dx, dy, d, toP) {
       for (let k = -2; k <= 2; k++) fireEnemy(e.x, e.y, toP + k * 0.17, 310);
     }
   }
+}
+
+/* Glitch: drifts straight through walls; blinks to a marked spot and bursts, sprays static, spins a pixel cross */
+function updGlitch(e, dt, dx, dy, d, toP) {
+  const rage = e.hp < e.maxHp / 2;
+  e.rot += dt * 0.7;
+  // signal noise: the body twitches a few pixels now and then (drawing only)
+  if (Math.random() < dt * 8) {
+    e.jx = rnd(-6, 6);
+    e.jy = rnd(-4, 4);
+  } else {
+    e.jx *= 0.8;
+    e.jy *= 0.8;
+  }
+  if (e.bState === 1) {
+    // holds still while the marker where it will reappear flickers
+    e.vx *= 0.85;
+    e.vy *= 0.85;
+    e.bT -= dt;
+    if (e.bT <= 0) glitchBlink(e, rage);
+    return;
+  }
+  // drift toward the ship (and circle it when close), walls or not
+  const sp = rage ? 120 : 90,
+    keep = d > 260 ? 1 : d < 180 ? -0.6 : 0;
+  steer(e, (dx / d) * sp * keep - (dy / d) * 40, (dy / d) * sp * keep + (dx / d) * 40, dt * 1.5);
+  e.st -= dt;
+  if (e.st <= 0) {
+    e.phase = (e.phase + 1) % 3;
+    if (e.phase === 0) {
+      // mark a free spot near the ship, then blink there
+      let bx = P.x,
+        by = P.y;
+      for (let i = 0; i < 12; i++) {
+        const a = rnd(TAU),
+          r = rnd(200, 300);
+        bx = clamp(P.x + Math.cos(a) * r, A.x0 + 60, A.x1 - 60);
+        by = clamp(P.y + Math.sin(a) * r, A.y0 + 60, A.y1 - 60);
+        if (freeSpot(bx, by, e.r)) break;
+      }
+      e.bx = bx;
+      e.by = by;
+      e.bState = 1;
+      e.bT = rage ? 0.55 : 0.75;
+      e.st = rage ? 1.6 : 2.2;
+      sfx('glitch');
+    } else if (e.phase === 1) {
+      e.spray = rage ? 1.8 : 1.4;
+      e.sp = 0;
+      e.st = 2.3;
+    } else {
+      e.cross = 1.6;
+      e.ct = 0;
+      e.st = 2.2;
+    }
+  }
+  // static: a jittery stream aimed roughly at the ship
+  if (e.spray > 0) {
+    e.spray -= dt;
+    e.sp -= dt;
+    if (e.sp <= 0) {
+      e.sp = wave >= 25 ? 0.05 : 0.065;
+      fireEnemy(e.x, e.y, toP + rnd(-0.45, 0.45), rnd(200, 300));
+    }
+  }
+  // pixel cross: rotating arms of shots
+  if (e.cross > 0) {
+    e.cross -= dt;
+    e.ct -= dt;
+    if (e.ct <= 0) {
+      e.ct = 0.12;
+      const arms = rage ? 5 : 4;
+      for (let i = 0; i < arms; i++) fireEnemy(e.x, e.y, e.rot * 2 + (i / arms) * TAU, 210);
+    }
+  }
+}
+function glitchBlink(e, rage) {
+  burst(e.x, e.y, '#2af5ff', 14, 260, 0.35, 2);
+  ring(e.x, e.y, '#ff2a6d', e.r * 2, 0.3);
+  e.x = e.bx;
+  e.y = e.by;
+  e.vx = e.vy = 0;
+  e.bState = 0;
+  const k = 12 + Math.min(10, Math.floor(wave / 4)),
+    off = rnd(TAU);
+  for (let i = 0; i < k; i++) fireEnemy(e.x, e.y, off + (i / k) * TAU, 190);
+  if (rage) for (let i = 0; i < k; i++) fireEnemy(e.x, e.y, off + ((i + 0.5) / k) * TAU, 130);
+  ring(e.x, e.y, e.col, 150, 0.4);
+  gwave(e.x, e.y, 30);
+  addShake(8);
+  sfx('glitch');
+  if (wave >= 20 && Math.random() < 0.5) bossSummon(e, ['weaver', 'weaver'], 120);
+}
+// keeps the Glitch inside the world (it ignores walls, but not the outer edge or the solid cells)
+function glitchBounds(e) {
+  const r = e.r;
+  e.x = clamp(e.x, A.x0 + r, A.x1 - r);
+  e.y = clamp(e.y, A.y0 + r, A.y1 - r);
+  if (mode === 'world')
+    for (const R of VOID_CELLS) {
+      if (e.x + r <= R.x || e.x - r >= R.x + R.w || e.y + r <= R.y || e.y - r >= R.y + R.h) continue;
+      const l = e.x + r - R.x,
+        rr = R.x + R.w - (e.x - r),
+        t = e.y + r - R.y,
+        bt = R.y + R.h - (e.y - r),
+        m = Math.min(l, rr, t, bt);
+      if (m === l) e.x -= l;
+      else if (m === rr) e.x += rr;
+      else if (m === t) e.y -= t;
+      else e.y += bt;
+    }
+  return false;
 }

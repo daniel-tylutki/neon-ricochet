@@ -4,7 +4,7 @@ const W = 1280,
   H = 720,
   TAU = Math.PI * 2;
 // Two game modes share this code:
-//  'world': a 3x3 grid of zones, each the size of the arena (XP, levels, boss lairs)
+//  'world': a 3x3 grid of zones plus the Null Sector on top, each the size of the arena (XP, levels, boss lairs)
 //  'arena': a single screen with endless waves and an upgrade after each wave
 // mode is the one whose geometry is loaded right now; WW/WH are that geometry's size.
 let mode = 'world',
