@@ -13,7 +13,7 @@ This repo is worked on from two computers. Claude's conversations and memory do 
 ## How the code is laid out
 
 - Plain HTML, CSS and JavaScript. No build step, no bundler, no npm, no modules.
-- Everything the game serves is in `site/`; Netlify publishes that folder on every push to `main` (see `netlify.toml`).
+- Everything the game serves is in `site/`. GitHub Pages publishes that folder on every push to `main` (`.github/workflows/pages.yml`) at https://daniel-tylutki.github.io/neon-ricochet/. Netlify (`netlify.toml`, neonricochet1.netlify.app) also deploys on push, but its deploys use plan credits and pause when they run out.
 - `site/index.html` loads `site/js/*.js` as classic `<script>` tags, in a fixed order. They all share one global scope: a file can only use what earlier files defined at load time. A new file needs its own `<script>` tag in the right place; `main.js` stays last.
 - Roughly by file:
   - `core.js`: constants, helpers, colours, wall layouts. `state.js`: shared game state.

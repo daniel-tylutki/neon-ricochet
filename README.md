@@ -9,4 +9,4 @@ Move with WASD, aim with the mouse, hold the button to fire, Space or right clic
 
 ## Running it
 
-The game is plain HTML, CSS and JavaScript with no build step. Open `site/index.html` in a browser, or deploy the `site` folder to any static host (it is set up on Netlify by dragging that folder onto the Deploys tab).
+The game is plain HTML, CSS and JavaScript with no build step. Open `site/index.html` in a browser, or deploy the `site` folder to any static host. Every push to `main` publishes it to GitHub Pages: https://daniel-tylutki.github.io/neon-ricochet/
