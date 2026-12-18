@@ -437,15 +437,15 @@ function killEnemy(e, b) {
   addShake(e.type === 'boss' ? 30 : 4 + e.r * 0.15);
   killPop(e.x, e.y, e.col, e.r);
   sfx('kill');
-  // open world only: XP (scales with the enemy's threat level, so dangerous zones pay more) and health drops
+  // open world only: XP (scales with the enemy's threat level, so dangerous zones pay more), and health
+  // from elites (bosses drop theirs below); normal enemies drop none, so healing comes from the zone pads
   if (mode === 'world') {
     const xpv =
       e.type === 'boss'
         ? Math.round(xpNeed(level) * (e.kind === 'twins' ? 0.6 : 1.1))
         : Math.max(1, Math.round((e.score / 10) * (1 + (e.lvl - 1) * 0.1)));
     dropXP(e.x, e.y, xpv);
-    if (e.type !== 'boss' && Math.random() < (e.elite ? 0.25 : lowHp() ? 0.12 : 0.04))
-      dropHealth(e.x, e.y, null);
+    if (e.elite && e.type !== 'boss' && Math.random() < 0.25) dropHealth(e.x, e.y, null);
   }
   const z = zoneOf(e.zone);
   if (e.type === 'drone' && e.size === 2)

@@ -4,6 +4,7 @@ Newest entry first. Updated in every commit, then pushed.
 
 ## 2026-12-18
 
+- Done: normal enemies no longer drop health in the open world (was 4%, 12% at low hp). Elites still drop it 25% of the time, bosses drop three, and the zone health pads are unchanged.
 - Done: enemy health after threat 12 is now roughly cubic (`hpScale` in enemies.js), between the quadratic curve (too easy late on) and the old exponential one: about 6x base at threat 20, 17x at 30, 39x at 40, 75x at 50. Not yet play-tested on a long run.
 
 ## 2026-12-17
