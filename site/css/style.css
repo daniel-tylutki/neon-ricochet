@@ -53,6 +53,27 @@ canvas {
   display: block;
   touch-action: none;
 }
+/* the game's menu cursor on the pause and upgrade screens (updVCursor in input.js): a white arrow with a
+   dark outline, like the crosshair. Its tip sits on the pointer position. */
+#vcur {
+  position: fixed;
+  left: -3px;
+  top: -2px;
+  width: 24px;
+  height: 24px;
+  z-index: 100;
+  pointer-events: none;
+}
+#vcur svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #fff;
+  stroke: rgba(3, 8, 10, 0.9);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px var(--turquoise));
+}
 body.playing canvas {
   cursor: none;
 }
@@ -133,6 +154,7 @@ kbd {
   box-shadow: none;
 }
 .btn.alt:hover,
+.btn.alt.vhover,
 .btn.alt:focus-visible {
   color: #f4fffd;
   border-color: color-mix(in srgb, var(--c) 35%, #fff);
@@ -363,7 +385,8 @@ h2.dead {
   flex-direction: column;
   gap: 8px;
 }
-.card:hover {
+.card:hover,
+.card.vhover {
   border-color: color-mix(in srgb, var(--c) 45%, transparent);
 }
 /* the icon is a little bent tube: dim glass until you point at the card */
@@ -377,6 +400,7 @@ h2.dead {
   stroke-linejoin: round;
 }
 .card:hover svg,
+.card.vhover svg,
 .card:focus-visible svg {
   stroke: color-mix(in srgb, var(--c) 25%, #fff);
   filter: drop-shadow(0 0 2px var(--c)) drop-shadow(0 0 8px var(--c));
@@ -591,7 +615,8 @@ h2.dead {
   place-items: center;
   padding: 0;
 }
-.ic:hover {
+.ic:hover,
+.ic.vhover {
   color: var(--ink);
 }
 .ic svg {

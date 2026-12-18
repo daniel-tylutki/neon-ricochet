@@ -4,6 +4,7 @@ Newest entry first. Updated in every commit, then pushed.
 
 ## 2026-12-18
 
+- Done: the pointer lock now stays on through the pause and upgrade screens, where the game draws its own menu cursor (#vcur, `updVCursor` in input.js) that hovers and clicks buttons. So Chrome's "press Esc to show your cursor" notice shows once per game instead of after every upgrade. Released on the title and game-over screens; Esc still always releases it.
 - Done: arena bosses now come every 10 waves instead of 5 (`BOSS_EVERY` and `isBossWave` in enemies.js): Warden 10, Striker 20, Reactor 30, Twins 40, Glitch 50, then repeat. Bosses now arrive at higher waves, so they have more health when met.
 - Done: new zone and boss. The open world is now a 3x3 grid plus the Null Sector above Gale Reach (world.js: WCOLS/WROWS, ZGRID, VOID_CELLS for the two solid corner cells; world size 3840x2880; minimap follows the shape). Its boss, The Glitch (bosses.js updGlitch, draw.js drawGlitch), drifts through walls (glitchBounds keeps it in the world), blinks to a telegraphed spot with a ring burst, sprays static and spins a pixel cross. It is the fifth arena boss (wave 25). Enemy health after threat 12 is now quartic: about 6x at 20, 24x at 30, 71x at 40, 172x at 50.
 - Done: a sleeping boss heading back to its lair no longer hurts the ship on contact or wakes from it (shots already passed through it), and outside its own zone it is drawn as a faded ghost (player.js contact loop, draw.js drawEnemy). Bosses can still follow you out of their zone.

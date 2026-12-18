@@ -42,7 +42,31 @@ addEventListener(
 function setPlaying(on) {
   document.body.classList.toggle('playing', on);
   if (on) lockPointer();
-  else if (pointerLocked()) document.exitPointerLock();
+  // The lock stays on through the pause and upgrade screens (the game's own cursor works there), so the
+  // browser's "press Esc to show your cursor" notice only appears when a game starts. Menus release it.
+  else if (pointerLocked() && (state === 'title' || state === 'over')) document.exitPointerLock();
+  updVCursor();
+}
+// The game's menu cursor: on the pause and upgrade screens, while the pointer is locked, an arrow drawn by
+// the page follows the mouse, lights up the button under it and presses it on click.
+const vcur = $('vcur');
+let vHover = null;
+const vMenu = () => pointerLocked() && (state === 'pause' || state === 'upgrade');
+function updVCursor() {
+  const on = vMenu();
+  vcur.hidden = !on;
+  if (!on) return setVHover(null);
+  const x = mouse.sx * scale,
+    y = mouse.sy * scale;
+  vcur.style.transform = `translate(${x}px, ${y}px)`;
+  const el = document.elementFromPoint(x, y);
+  setVHover((el && el.closest('button')) || null);
+}
+function setVHover(el) {
+  if (el === vHover) return;
+  if (vHover) vHover.classList.remove('vhover');
+  vHover = el;
+  if (el) el.classList.add('vhover');
 }
 function lockPointer() {
   if (touchMode || lastPointer !== 'mouse' || pointerLocked() || !cv.requestPointerLock) return;
@@ -56,6 +80,7 @@ document.addEventListener('pointerlockchange', () => {
     unlockPauseT = performance.now();
     setPause(true);
   }
+  updVCursor();
 });
 // pointer position in view units; turned into world coordinates each frame as the camera moves
 function setMouse(e) {
@@ -66,6 +91,7 @@ function setMouse(e) {
     mouse.sx = e.clientX / scale;
     mouse.sy = e.clientY / scale;
   }
+  if (!vcur.hidden || vMenu()) updVCursor();
 }
 cv.addEventListener('pointermove', e => {
   if (e.pointerType === 'touch') {
@@ -90,6 +116,14 @@ cv.addEventListener('pointerdown', e => {
     return;
   }
   touchMode = false;
+  // a click on the pause or upgrade screen while the pointer is locked presses the button under the game cursor
+  if (vMenu()) {
+    if (e.button === 0) {
+      updVCursor();
+      if (vHover) vHover.click();
+    }
+    return;
+  }
   if (!pointerLocked()) setMouse(e);
   if (state === 'play') lockPointer();
   if (e.button === 0) mouse.down = true;
