@@ -53,3 +53,11 @@ function glow(col) {
   g.fillRect(0, 0, 128, 128);
   return (glows[col] = c);
 }
+// When Chrome's GPU process crashes or resets (the tab flashes grey for a moment), it restores the main
+// canvas but the cached sprite canvases come back blank: enemy bullets lose their red glow, the ship its halo.
+// Drop every cached image so the next frame redraws them.
+cv.addEventListener('contextrestored', () => {
+  for (const k in glows) delete glows[k];
+  mmBase = null;
+  vigKey = '';
+});

@@ -4,6 +4,7 @@ Newest entry first. Updated in every commit, then pushed.
 
 ## 2026-12-18
 
+- Done: fixed enemy bullets losing their red glow after the Chrome tab flashes grey. That flash is the GPU process crashing or resetting; Chrome restores the main canvas but cached sprite canvases come back blank. canvas.js now drops the glow sprites, minimap and vignette caches on `contextrestored`. Reproduced and verified with Browser.crashGpuProcess in headless Chrome.
 - Done: the crosshair is now white with a dark outline and a centre dot (`drawCrosshair` in render.js), drawn last in screen space so nothing covers it and it does not shake. Also fixed the kill zoom kick nudging the wave/zone banner text.
 - Done: normal enemies no longer drop health in the open world (was 4%, 12% at low hp). Elites still drop it 25% of the time, bosses drop three, and the zone health pads are unchanged.
 - Done: enemy health after threat 12 is now roughly cubic (`hpScale` in enemies.js), between the quadratic curve (too easy late on) and the old exponential one: about 6x base at threat 20, 17x at 30, 39x at 40, 75x at 50. Not yet play-tested on a long run.
