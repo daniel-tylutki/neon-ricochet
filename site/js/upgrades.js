@@ -175,11 +175,12 @@ function showUpgrades() {
   $('cards').innerHTML = offer
     .map((u, i) => {
       const l = lv[u.id] || 0;
-      return `<button class="card" style="--c:${u.col}" data-i="${i}"><kbd>${i + 1}</kbd><svg viewBox="0 0 44 44"><path d="${u.ico}"/></svg><b>${u.name}</b><span>${u.desc}</span><em>${u.id === 'repair' ? 'Health ' + S.hp + ' of ' + S.maxHp : l ? 'Level ' + l + ' to ' + (l + 1) : 'New'}</em></button>`;
+      return `<button class="card" style="--c:${u.col};--n:${i}" data-i="${i}"><kbd>${i + 1}</kbd><svg viewBox="0 0 44 44"><path d="${u.ico}"/></svg><b>${u.name}</b><span>${u.desc}</span><em>${u.id === 'repair' ? 'Health ' + S.hp + ' of ' + S.maxHp : l ? 'Level ' + l + ' to ' + (l + 1) : 'New'}</em></button>`;
     })
     .join('');
   $('upg').hidden = false;
-  upgReady = performance.now() + 450;
+  // picks open as the cards finish rising in (the entrance animation in style.css)
+  upgReady = performance.now() + 550;
 }
 function pick(i) {
   if (state !== 'upgrade' || performance.now() < upgReady || !offer[i]) return;

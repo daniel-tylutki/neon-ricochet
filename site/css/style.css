@@ -402,6 +402,39 @@ h2.dead {
   top: 16px;
   right: 16px;
 }
+/* Level-up entrance: the game dims behind, the title settles, then the cards rise in one after another.
+   It ends just as the cards start accepting picks (upgReady in upgrades.js). */
+#upg {
+  animation: upg-dim 0.25s ease-out both;
+}
+#upg h2,
+#upg .sub {
+  animation: upg-settle 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+#upg .sub {
+  animation-delay: 0.05s;
+}
+#upg .card {
+  animation: card-rise 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.1s + var(--n, 0) * 0.06s);
+}
+@keyframes upg-dim {
+  from {
+    background-color: rgba(6, 12, 15, 0);
+  }
+}
+@keyframes upg-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.96);
+  }
+}
 
 /* ---------- game over ---------- */
 
@@ -627,7 +660,11 @@ h2.dead {
 
 @media (prefers-reduced-motion: reduce) {
   .logo span,
-  #hp.low i.on {
+  #hp.low i.on,
+  #upg,
+  #upg h2,
+  #upg .sub,
+  #upg .card {
     animation: none;
   }
   .tube i {

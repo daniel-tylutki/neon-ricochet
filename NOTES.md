@@ -4,6 +4,7 @@ Newest entry first. Updated in every commit, then pushed.
 
 ## 2026-12-18
 
+- Done: the upgrade screen animates in (style.css: backdrop dims, title settles, cards rise in one after another, about 0.6s; off with reduced motion). Picks open at 550ms (`upgReady` in upgrades.js) so a card can not be picked mid-animation.
 - Done: the touch joystick knob is limited by distance, so it moves on a circle instead of sliding into square corners (drawing only; movement was already circular).
 - Done: fixed touch controls broken by the pointer lock. A tap that started a game requested the lock (touchscreens can grant it) and the next touch broke it, which paused the game. The lock is now mouse-only (`lastPointer` in input.js); a touch releases it without pausing. Confirmed working by the user.
 - Done: the game now also publishes to GitHub Pages on every push (`.github/workflows/pages.yml`): https://daniel-tylutki.github.io/neon-ricochet/. Netlify ran out of plan credits and paused production deploys, so neonricochet1.netlify.app is stuck on the crosshair version until the next billing cycle. High scores are saved per site, so scores on the Netlify address do not carry over.
