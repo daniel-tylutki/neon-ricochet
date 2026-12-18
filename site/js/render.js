@@ -178,26 +178,9 @@ function render() {
   }
   ctx.shadowBlur = 0;
   ctx.globalAlpha = 1;
-  if (state === 'play' && !touchMode) {
-    ctx.globalAlpha = 0.9;
-    ctx.strokeStyle = C.cy;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(mouse.x, mouse.y, 9, 0, TAU);
-    ctx.moveTo(mouse.x - 16, mouse.y);
-    ctx.lineTo(mouse.x - 11, mouse.y);
-    ctx.moveTo(mouse.x + 11, mouse.y);
-    ctx.lineTo(mouse.x + 16, mouse.y);
-    ctx.moveTo(mouse.x, mouse.y - 16);
-    ctx.lineTo(mouse.x, mouse.y - 11);
-    ctx.moveTo(mouse.x, mouse.y + 11);
-    ctx.lineTo(mouse.x, mouse.y + 16);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-  // screen-space overlays
+  // screen-space overlays (without the kill zoom kick)
   if (banner > 0 && state === 'play') {
-    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
     const f = banner > 2.3 ? (2.6 - banner) / 0.3 : Math.min(1, banner / 0.5);
     ctx.globalAlpha = f;
     ctx.font = '800 62px "Big Shoulders",sans-serif';
@@ -255,4 +238,39 @@ function render() {
     ctx.fillStyle = `rgba(255,40,90,${flash * 0.3})`;
     ctx.fillRect(0, 0, cv.width, cv.height);
   }
+  if (state === 'play' && !touchMode) drawCrosshair();
+}
+// The aiming reticle: drawn last and in screen space, so no glow covers it and it doesn't shake.
+// White over a dark outline, so it reads against every neon colour and against the dark floor.
+function drawCrosshair() {
+  const x = mouse.sx,
+    y = mouse.sy;
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(x, y, 9, 0, TAU);
+  ctx.moveTo(x - 17, y);
+  ctx.lineTo(x - 12, y);
+  ctx.moveTo(x + 12, y);
+  ctx.lineTo(x + 17, y);
+  ctx.moveTo(x, y - 17);
+  ctx.lineTo(x, y - 12);
+  ctx.moveTo(x, y + 12);
+  ctx.lineTo(x, y + 17);
+  ctx.strokeStyle = 'rgba(3,8,10,.9)';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, 2.6, 0, TAU);
+  ctx.fillStyle = 'rgba(3,8,10,.9)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x, y, 1.4, 0, TAU);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
 }
